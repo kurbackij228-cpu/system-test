@@ -2,688 +2,127 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SYSTEM LOCKED</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    background-color: #840000;
-    color: #ffffff;
-    font-family: 'Consolas', 'Courier New', monospace;
-    overflow: hidden;
-    overscroll-behavior: none;
-    touch-action: manipulation;
-    user-select: none;
-  }
-
-  .crt-lines {
-    position: fixed;
-    inset: 0;
-    background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
-    background-size: 100% 3px;
-    pointer-events: none;
-    z-index: 50;
-  }
-
-  .vignette {
-    position: fixed;
-    inset: 0;
-    box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85);
-    pointer-events: none;
-    z-index: 45;
-  }
-
-  /* ЭКРАН 1: ТОЧНЫЙ ТОЧЕЧНЫЙ ХАКЕР ЗА НОУТБУКОМ (1 В 1 КАК НА СКРИНШОТЕ) */
-  #scene-hacker {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background-color: #840000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-    z-index: 10;
-  }
-
-  .hacker-svg {
-    width: min(94vw, 460px);
-    height: auto;
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
-  }
-
-  .glitch-out {
-    animation: hackerGlitch 0.07s infinite;
-  }
-
-  @keyframes hackerGlitch {
-    0% { transform: translate(0, 0); filter: brightness(1); }
-    25% { transform: translate(-5px, 3px); filter: brightness(1.6); }
-    50% { transform: translate(5px, -3px); filter: invert(0.15); }
-    75% { transform: translate(-3px, -3px); }
-    100% { transform: translate(4px, 2px); }
-  }
-
-  /* ЭКРАН 2: ЧЕРНЫЙ ЭКРАН С ПОБУКВЕННЫМ ЛОГОМ И ГЛАЗОМ */
-  #scene-boot {
-    display: none;
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background-color: #000000;
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: 8dvh 16px 20px 16px;
-    z-index: 15;
-  }
-
-  .boot-log {
-    width: 100%;
-    color: #c91810;
-    font-size: clamp(11px, 3.1vw, 14px);
-    line-height: 1.32;
-    text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
-  }
-
-  .boot-log p {
-    min-height: 1.32em;
-    word-break: break-word;
-  }
-
-  .boot-log .danger-line {
-    color: #ff2a1f;
-    font-weight: bold;
-  }
-
-  .boot-log .blocked {
-    margin-top: 10px;
-    color: #ff1a1a;
-    font-weight: bold;
-    letter-spacing: 1px;
-  }
-
-  .center-eye {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-top: auto;
-    margin-bottom: auto;
-    opacity: 0;
-    transition: opacity 0.12s ease-in;
-  }
-
-  .center-eye.visible {
-    opacity: 1;
-    animation: eyeGlitch 0.12s infinite;
-  }
-
-  @keyframes eyeGlitch {
-    0%, 88%, 100% { transform: translate(0, 0); }
-    90% { transform: translate(-5px, 2px); }
-    94% { transform: translate(5px, -2px); }
-    97% { transform: translate(-3px, -2px); }
-  }
-
-  .eye-svg {
-    width: 92px;
-    height: 52px;
-    margin-bottom: 12px;
-    filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.7));
-  }
-
-  .pupil {
-    animation: eyeScan 1.4s infinite ease-in-out;
-  }
-
-  @keyframes eyeScan {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-7px); }
-    75% { transform: translateX(7px); }
-  }
-
-  .alert-label {
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    font-size: clamp(22px, 6.2vw, 30px);
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: #ffffff;
-    text-transform: uppercase;
-    text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
-    text-align: center;
-  }
-
-  /* ЭКРАН 3: ВЕРТИКАЛЬНЫЙ СИНИЙ ЭКРАН БЛОКИРОВКИ */
-  #scene-lock {
-    display: none;
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background-color: #000099;
-    color: #ffffff;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 14px;
-    z-index: 20;
-  }
-
-  .dos-box {
-    width: 100%;
-    max-width: 480px;
-    border: 2px solid #ffffff;
-    padding: 16px 14px;
-    background-color: #000099;
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
-    position: relative;
-  }
-
-  .dos-title {
-    background-color: #ffffff;
-    color: #000099;
-    font-weight: bold;
-    text-align: center;
-    padding: 4px 10px;
-    margin: -16px auto 14px auto;
-    width: fit-content;
-    font-size: clamp(0.85rem, 3.6vw, 1.05rem);
-    text-transform: uppercase;
-  }
-
-  .dos-text {
-    font-size: clamp(0.76rem, 3.1vw, 0.92rem);
-    line-height: 1.42;
-    text-align: left;
-  }
-
-  .timer-box {
-    margin-top: 12px;
-    padding: 6px;
-    border: 1px dashed #ff5555;
-    text-align: center;
-    color: #ff5555;
-    font-weight: bold;
-    font-size: clamp(0.82rem, 3.3vw, 0.98rem);
-  }
-
-  .dos-tg {
-    margin-top: 12px;
-    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
-    text-align: center;
-    line-height: 1.35;
-  }
-
-  .dos-tg span {
-    color: #ffff55;
-    font-weight: bold;
-    text-decoration: underline;
-  }
-
-  .input-title {
-    text-align: center;
-    margin-top: 14px;
-    margin-bottom: 8px;
-    font-weight: bold;
-    font-size: clamp(0.82rem, 3.3vw, 0.98rem);
-  }
-
-  .code-field {
-    width: 100%;
-    background-color: #ffffff;
-    color: #000000;
-    border: none;
-    padding: 10px;
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 1.1rem;
-    font-weight: bold;
-    outline: none;
-    text-align: center;
-    user-select: text;
-  }
-
-  .dos-bottom {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 10px;
-    font-size: clamp(0.72rem, 2.8vw, 0.85rem);
-    color: #b0b0ff;
-  }
-
-  .enter-trigger {
-    background-color: #ffffff;
-    border: none;
-    color: #000099;
-    padding: 6px 14px;
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-  .bottom-id {
-    position: fixed;
-    bottom: 12px;
-    left: 14px;
-    font-size: 0.72rem;
-    color: #cccccc;
-  }
-
-  /* КРАСНОЕ ОКНО ПРЕДУПРЕЖДЕНИЯ ПОВЕРХ СИНЕГО ЭКРАНА */
-  #cheat-popup {
-    display: none;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(340px, 86vw);
-    min-height: 155px;
-    background-color: #d60000;
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 0 4px #800000, 12px 12px 0px rgba(0, 0, 0, 0.8);
-    color: #ffffff;
-    z-index: 35;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 20px 16px;
-  }
-
-  .popup-title {
-    font-size: clamp(0.95rem, 3.8vw, 1.15rem);
-    font-weight: bold;
-    line-height: 1.38;
-    text-shadow: 1px 1px 0 #000;
-  }
-
-  @keyframes popupShake {
-    0% { transform: translate(-50%, -50%); }
-    25% { transform: translate(calc(-50% - 7px), calc(-50% + 5px)); }
-    50% { transform: translate(calc(-50% + 7px), calc(-50% - 5px)); }
-    75% { transform: translate(calc(-50% - 5px), calc(-50% - 5px)); }
-    100% { transform: translate(-50%, -50%); }
-  }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{position:fixed;inset:0;width:100vw;height:100dvh;background:#840000;color:#fff;font-family:Consolas,monospace;overflow:hidden;overscroll-behavior:none;user-select:none}
+.crt{position:fixed;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.32) 50%);background-size:100% 3px;pointer-events:none;z-index:50}
+#s1,#s2,#s3{position:fixed;inset:0;width:100%;height:100%;display:flex;flex-direction:column}
+#s1{background:#840000;align-items:center;justify-content:center;padding:10px;z-index:10}
+.h-svg{width:min(94vw,460px);height:auto;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.glitch{animation:gl .07s infinite}
+@keyframes gl{0%{transform:translate(0)}25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-3px)}}
+#s2{display:none;background:#000;padding:8dvh 16px 20px;z-index:15}
+.log{color:#c91810;font-size:clamp(11px,3.1vw,14px);line-height:1.3;text-shadow:0 0 5px rgba(255,0,0,.5)}
+.log .d{color:#ff2a1f;font-weight:700}
+.eye-box{display:flex;flex-direction:column;align-items:center;margin:auto;opacity:0;transition:opacity .12s}
+.eye-box.on{opacity:1;animation:gl .12s infinite}
+.eye-svg{width:92px;height:52px;margin-bottom:12px;filter:drop-shadow(0 0 10px rgba(255,0,0,.7))}
+.pupil{animation:sc 1.4s infinite ease-in-out}
+@keyframes sc{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.al-txt{font-family:sans-serif;font-size:clamp(22px,6.2vw,30px);font-weight:700;letter-spacing:2px;text-shadow:2px 0 red,-2px 0 cyan;text-align:center}
+#s3{display:none;background:#000099;justify-content:center;align-items:center;padding:14px;z-index:20}
+.box{width:100%;max-width:480px;border:2px solid #fff;padding:16px 14px;background:#000099;box-shadow:0 0 30px rgba(0,0,0,.85)}
+.tit{background:#fff;color:#000099;font-weight:700;text-align:center;padding:4px 10px;margin:-16px auto 14px;width:fit-content;font-size:clamp(.85rem,3.6vw,1.05rem)}
+.txt{font-size:clamp(.75rem,3.1vw,.92rem);line-height:1.4}
+.tmr{margin-top:12px;padding:6px;border:1px dashed #ff5555;text-align:center;color:#ff5555;font-weight:700;font-size:clamp(.82rem,3.3vw,.98rem)}
+.tg{margin-top:12px;font-size:clamp(.8rem,3.2vw,.95rem);text-align:center}
+.tg span{color:#ffff55;font-weight:700;text-decoration:underline}
+.lbl{text-align:center;margin:14px 0 8px;font-weight:700;font-size:clamp(.82rem,3.3vw,.98rem)}
+.inp{width:100%;background:#fff;color:#000;border:none;padding:10px;font-family:Consolas,monospace;font-size:1.1rem;font-weight:700;outline:none;text-align:center;user-select:text}
+.bot{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:clamp(.72rem,2.8vw,.85rem);color:#b0b0ff}
+.btn{background:#fff;border:none;color:#000099;padding:6px 14px;font-family:inherit;font-weight:700;cursor:pointer}
+.id{position:fixed;bottom:12px;left:14px;font-size:.72rem;color:#ccc}
+#pop{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,86vw);min-height:150px;background:#d60000;border:2px solid #fff;box-shadow:0 0 0 4px #800000,12px 12px 0 rgba(0,0,0,.8);z-index:35;justify-content:center;align-items:center;text-align:center;padding:20px 16px;font-weight:700;font-size:clamp(.95rem,3.8vw,1.15rem);line-height:1.38;text-shadow:1px 1px 0 #000}
 </style>
 </head>
-<body onclick="engageFullExperience()" ontouchstart="engageFullExperience()">
-
-<div class="crt-lines"></div>
-<div class="vignette"></div>
-
-<!-- ЭКРАН 1: ТОЧЕЧНЫЙ СИЛУЭТ ХАКЕРА С РУКОЙ И НОУТБУКОМ (КАК НА СКРИНШОТЕ) -->
-<div id="scene-hacker">
-  <svg id="hacker-art" class="hacker-svg" viewBox="0 0 360 220" xmlns="http://w3.org">
-    <defs>
-      <!-- Паттерн из мелких белых точек, имитирующий точечный ASCII-арт -->
-      <pattern id="dotMatrix" x="0" y="0" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
-        <circle cx="2" cy="2" r="1.45" fill="#ffffff" />
-      </pattern>
-      <!-- Паттерн потемнее для складок капюшона и тени -->
-      <pattern id="dotDark" x="0" y="0" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
-        <circle cx="2" cy="2" r="1.15" fill="rgba(255,255,255,0.55)" />
-      </pattern>
-    </defs>
-
-    <!-- 1. Плавный сгорбленный силуэт капюшона, спины и вытянутой руки к ноутбуку -->
-    <path d="
-      M 18 205
-      C 15 165, 22 125, 42 98
-      C 52 84, 58 72, 62 56
-      C 67 34, 86 22, 108 25
-      C 127 28, 138 43, 141 62
-      L 124 88
-      C 138 98, 152 115, 162 135
-      L 204 156
-      C 210 159, 210 167, 202 169
-      L 154 166
-      C 142 165, 132 156, 125 144
-      L 122 205
-      Z" fill="url(#dotMatrix)" />
-
-    <!-- 2. Темный вырез внутри капюшона (профиль лица в тени) -->
-    <path d="
-      M 116 36
-      C 128 42, 134 55, 133 68
-      L 119 88
-      C 109 83, 104 70, 106 54
-      C 107 44, 111 38, 116 36
-      Z" fill="#840000" />
-
-    <!-- 3. Складка/тень на рукаве и груди -->
-    <path d="
-      M 95 105
-      C 110 118, 122 135, 130 152
-      L 112 152
-      C 104 136, 96 120, 88 110
-      Z" fill="url(#dotDark)" />
-
-    <!-- 4. Крышка ноутбука (наклонная линия экраном к хакеру) -->
-    <line x1="196" y1="168" x2="228" y2="112" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3" />
-    <line x1="175" y1="168" x2="215" y2="168" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3" />
-
-    <!-- 5. Блок символов 000 / DOOOO от экрана ноутбука (точь-в-точь как на скриншоте) -->
-    <g fill="#ffffff" font-family="'Courier New', monospace" font-weight="bold" font-size="9.5">
-      <text x="234" y="88">000\</text>
-      <text x="230" y="96">00000\</text>
-      <text x="226" y="104">00000000</text>
-      <text x="233" y="112">0000000</text>
-      <text x="242" y="120">DOOOOOOO</text>
-      <text x="252" y="128">DOOOO</text>
-      <text x="260" y="136">DOOO</text>
-      <text x="267" y="144">DOOO</text>
-      <text x="273" y="152">DOOO</text>
-      <text x="278" y="160">DOO</text>
-      <text x="282" y="168">DOO</text>
-      <text x="286" y="176">OO</text>
-      <text x="288" y="184">OO</text>
-      <text x="290" y="192">O</text>
-    </g>
-  </svg>
+<body onclick="goFull()" ontouchstart="goFull()">
+<div class="crt"></div>
+<div id="s1">
+<svg id="h-art" class="h-svg" viewBox="0 0 360 220" xmlns="http://w3.org">
+<defs>
+<pattern id="dm" width="4.5" height="4.5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.45" fill="#fff"/></pattern>
+<pattern id="dd" width="4.5" height="4.5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="rgba(255,255,255,.55)"/></pattern>
+</defs>
+<path d="M18 205C15 165 22 125 42 98C52 84 58 72 62 56C67 34 86 22 108 25C127 28 138 43 141 62L124 88C138 98 152 115 162 135L204 156C210 159 210 167 202 169L154 166C142 165 132 156 125 144L122 205Z" fill="url(#dm)"/>
+<path d="M116 36C128 42 134 55 133 68L119 88C109 83 104 70 106 54C107 44 111 38 116 36Z" fill="#840000"/>
+<path d="M95 105C110 118 122 135 130 152L112 152C104 136 96 120 88 110Z" fill="url(#dd)"/>
+<line x1="196" y1="168" x2="228" y2="112" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/>
+<line x1="175" y1="168" x2="215" y2="168" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/>
+<g fill="#fff" font-family="Courier New,monospace" font-weight="700" font-size="9.5">
+<text x="234" y="88">000\</text><text x="230" y="96">00000\</text><text x="226" y="104">00000000</text><text x="233" y="112">0000000</text>
+<text x="242" y="120">DOOOOOOO</text><text x="252" y="128">DOOOO</text><text x="260" y="136">DOOO</text><text x="267" y="144">DOOO</text>
+<text x="273" y="152">DOOO</text><text x="278" y="160">DOO</text><text x="282" y="168">DOO</text><text x="286" y="176">OO</text>
+<text x="288" y="184">OO</text><text x="290" y="192">O</text>
+</g>
+</svg>
 </div>
-
-<!-- ЭКРАН 2: ЧЕРНЫЙ ЭКРАН С ЛОГОМ И ГЛАЗОМ -->
-<div id="scene-boot">
-  <div class="boot-log" id="boot-log"></div>
-  <div class="center-eye" id="center-eye">
-    <svg class="eye-svg" viewBox="0 0 100 56" fill="none">
-      <path d="M4 28C18 10 34 4 50 4C66 4 82 10 96 28C82 46 66 52 50 52C34 52 18 46 4 28Z" 
-            stroke="#ffffff" stroke-width="2.5"/>
-      <g class="pupil">
-        <circle cx="50" cy="28" r="14" stroke="#ffffff" stroke-width="2"/>
-        <circle cx="50" cy="28" r="6" fill="#ff2222"/>
-        <circle cx="46" cy="24" r="2.2" fill="#000000"/>
-      </g>
-    </svg>
-    <div class="alert-label">ВАС ЗАМЕТИЛИ</div>
-  </div>
+<div id="s2">
+<div class="log" id="log"></div>
+<div class="eye-box" id="eye">
+<svg class="eye-svg" viewBox="0 0 100 56" fill="none">
+<path d="M4 28C18 10 34 4 50 4C66 4 82 10 96 28C82 46 66 52 50 52C34 52 18 46 4 28Z" stroke="#fff" stroke-width="2.5"/>
+<g class="pupil"><circle cx="50" cy="28" r="14" stroke="#fff" stroke-width="2"/><circle cx="50" cy="28" r="6" fill="#ff2222"/><circle cx="46" cy="24" r="2.2" fill="#000"/></g>
+</svg>
+<div class="al-txt">ВАС ЗАМЕТИЛИ</div>
 </div>
-
-<!-- ЭКРАН 3: ВЕРТИКАЛЬНЫЙ СИНИЙ ЭКРАН БЛОКИРОВКИ -->
-<div id="scene-lock">
-  <div class="dos-box">
-    <div class="dos-title">ВНИМАНИЕ! УСТРОЙСТВО ЗАХВАЧЕНО!</div>
-    <div class="dos-text">
-      Вы совершили фатальную ошибку, открыв этот файл. Все разделы памяти, личные переписки, фотографии, пароли и системные файлы зашифрованы необратимым алгоритмом UXCryptor-X. Фронтальная камера и микрофон переведены в режим скрытой трансляции, ваше точное местоположение уже зафиксировано на удаленном сервере. Любая попытка перезагрузить устройство, выйти из окна или сбросить систему приведет к мгновенному уничтожению загрузчика и выжиганию контроллера памяти без шанса на восстановление.
-    </div>
-    <div class="timer-box" id="countdown">ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: 47:59:59</div>
-    <div class="dos-tg">
-      Чтобы получить ключ дешифровки, немедленно напиши <span>@nikitosichekk</span> (Telegram)
-    </div>
-    <div class="input-title">Введите код разблокировки:</div>
-    <input type="text" id="code-input" class="code-field" autocomplete="off">
-  </div>
-
-  <!-- КРАСНОЕ ОКНО ПРИ ПОПЫТКЕ ВЫЙТИ ИЛИ ОБМАНУТЬ -->
-  <div id="cheat-popup">
-    <div class="popup-title">Замечена и остановлена попытка<br>обмануть систему!</div>
-  </div>
-
-  <div class="dos-bottom">
-    <span>HOST: DESKTOP-V6C9IJC [LOCKED]</span>
-    <button class="enter-trigger" onclick="verifyCode()">Enter [Ввод]</button>
-  </div>
-
-  <div class="bottom-id">ID: 1D-4212825BE14175-ROOT</div>
 </div>
-
+<div id="s3">
+<div class="box">
+<div class="tit">ВНИМАНИЕ! УСТРОЙСТВО ЗАХВАЧЕНО!</div>
+<div class="txt">Вы совершили фатальную ошибку, открыв этот файл. Все разделы памяти, личные переписки, фотографии, пароли и системные файлы зашифрованы алгоритмом UXCryptor-X. Фронтальная камера и микрофон переведены в режим скрытой трансляции, ваше точное местоположение зафиксировано на удаленном сервере. Любая попытка выйти или перезагрузить устройство приведет к мгновенному уничтожению загрузчика без шанса на восстановление.</div>
+<div class="tmr" id="tmr">ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: 47:59:59</div>
+<div class="tg">Чтобы получить ключ дешифровки, напиши <span>@nikitosichekk</span> (Telegram)</div>
+<div class="lbl">Введите код разблокировки:</div>
+<input type="text" id="inp" class="inp" autocomplete="off">
+</div>
+<div id="pop">Замечена и остановлена попытка<br>обмануть систему!</div>
+<div class="bot"><span>HOST: DESKTOP-V6C9IJC [LOCKED]</span><button class="btn" onclick="chk()">Enter [Ввод]</button></div>
+<div class="id">ID: 1D-4212825BE14175-ROOT</div>
+</div>
 <script>
-  const UNLOCK_KEY = "1234";
-  let audioCtx = null;
-  let audioStarted = false;
-  let popupTimer = null;
-  let isUnlocked = false;
-
-  function engageFullExperience() {
-    if (!isUnlocked) {
-      const elem = document.documentElement;
-      if (!document.fullscreenElement) {
-        if (elem.requestFullscreen) {
-          elem.requestFullscreen().catch(() => {});
-        } else if (elem.webkitRequestFullscreen) {
-          elem.webkitRequestFullscreen();
-        }
-      }
-    }
-
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    if (!audioStarted) {
-      audioStarted = true;
-      startHorrorDrone();
-    }
-  }
-
-  function startHorrorDrone() {
-    try {
-      const now = audioCtx.currentTime;
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
-
-      osc1.type = 'sawtooth';
-      osc2.type = 'sawtooth';
-      osc1.frequency.setValueAtTime(42, now);
-      osc2.frequency.setValueAtTime(59.4, now);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(140, now);
-      gain.gain.setValueAtTime(0.18, now);
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start();
-      osc2.start();
-    } catch (e) {}
-  }
-
-  function playEvilHorn() {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      const now = audioCtx.currentTime;
-      const duration = 1.45;
-      const freqs = [55, 58.2, 110];
-
-      freqs.forEach((f) => {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(f, now);
-        osc.frequency.linearRampToValueAtTime(f * 0.91, now + duration);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(680, now);
-        filter.frequency.exponentialRampToValueAtTime(210, now + duration);
-
-        gain.gain.setValueAtTime(0.01, now);
-        gain.gain.linearRampToValueAtTime(0.26, now + 0.05);
-        gain.gain.setValueAtTime(0.26, now + duration - 0.25);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration);
-      });
-    } catch (e) {}
-  }
-
-  function triggerCheatPopup() {
-    if (isUnlocked) return;
-    const popup = document.getElementById('cheat-popup');
-    popup.style.display = 'flex';
-    popup.style.animation = 'none';
-    popup.offsetHeight;
-    popup.style.animation = 'popupShake 0.08s 6';
-
-    playEvilHorn();
-    if (navigator.vibrate) {
-      navigator.vibrate([450, 100, 550]);
-    }
-
-    clearTimeout(popupTimer);
-    popupTimer = setTimeout(() => {
-      popup.style.display = 'none';
-    }, 2600);
-  }
-
-  function playTick() {
-    try {
-      if (!audioCtx || audioCtx.state !== 'running') return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(190 + Math.random() * 90, now);
-      gain.gain.setValueAtTime(0.025, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.02);
-    } catch (e) {}
-  }
-
-  function playHorrorStinger() {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-
-      const bass = audioCtx.createOscillator();
-      const bassGain = audioCtx.createGain();
-      bass.type = 'sawtooth';
-      bass.frequency.setValueAtTime(85, now);
-      bass.frequency.exponentialRampToValueAtTime(24, now + 1.6);
-      bassGain.gain.setValueAtTime(0.36, now);
-      bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
-      bass.connect(bassGain);
-      bassGain.connect(audioCtx.destination);
-      bass.start(now);
-      bass.stop(now + 1.6);
-
-      const screech = audioCtx.createOscillator();
-      const screechGain = audioCtx.createGain();
-      screech.type = 'sawtooth';
-      screech.frequency.setValueAtTime(1150, now);
-      screech.frequency.exponentialRampToValueAtTime(110, now + 0.8);
-      screechGain.gain.setValueAtTime(0.14, now);
-      screechGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-      screech.connect(screechGain);
-      screechGain.connect(audioCtx.destination);
-      screech.start(now);
-      screech.stop(now + 0.8);
-    } catch (e) {}
-  }
-
-  const logScript = [
-    { text: "Booting Windows kernel . . .", danger: false },
-    { text: "Boot error: 0x03527737 [CRITICAL]", danger: false },
-    { text: "Boot error: 0x0266712 [MBR CORRUPTED]", danger: false },
-    { text: "Boot error: 0x02897593", danger: false },
-    { text: "Bypassing system firewall . . . OK", danger: false },
-    { text: "Memory section at address 0x0424* is locked!", danger: true },
-    { text: "Injecting payload: UXCryptor_v4.exe", danger: true },
-    { text: "Front camera stream: ACTIVE [REC]", danger: true },
-    { text: "Microphone intercept: ENABLED", danger: true },
-    { text: "Extracting contacts, messages & tokens . . . 100%", danger: true },
-    { text: "Service UXCryptor started. Escape disabled.", danger: true },
-    { text: "* SYSTEM BLOCKED! NO EXIT AVAILABLE.", danger: true, isBlocked: true }
-  ];
-
-  function installTrap() {
-    for (let i = 0; i < 15; i++) {
-      history.pushState({ locked: true }, "", location.href);
-    }
-
-    window.addEventListener('popstate', () => {
-      if (!isUnlocked) {
-        history.pushState({ locked: true }, "", location.href);
-        if (document.getElementById('scene-lock').style.display === 'flex') {
-          triggerCheatPopup();
-        } else {
-          playEvilHorn();
-        }
-      }
-    });
-
-    window.addEventListener('beforeunload', (e) => {
-      if (!isUnlocked) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (!isUnlocked && !document.hidden && document.getElementById('scene-lock').style.display === 'flex') {
-        triggerCheatPopup();
-      }
-    });
-  }
-
-  function startSequence() {
-    installTrap();
-
-    setTimeout(() => {
-      document.getElementById('hacker-art').classList.add('glitch-out');
-      setTimeout(() => {
-        document.getElementById('scene-hacker').style.display = 'none';
-        document.getElementById('scene-boot').style.display = 'flex';
-        typeBootLog();
-      }, 450);
-    }, 1800);
-  }
-
-  function typeBootLog() {
-    const container = document.getElementById('boot-log');
-    let lineIdx = 0;
-
-    function typeLine() {
-      if (lineIdx >= logScript.length) {
-        setTimeout(() => {
-          document.getElementById('center-eye').classList.add('visible');
-          playHorrorStinger();
-          if (navigator.vibrate) navigator.vibrate([250, 80, 450]);
-
-          setTimeout(() => {
-            document.getElementById('scene-boot').style.display = 'none';
-            document.getElementById('scene-lock').style.display = 'flex';
-            startCountdown();
-
-            setTimeout(() => {
-              triggerCheatPopup();
-            }, 2200);
-          }, 2500);
-        }, 200);
-        return;
+const KEY="1234";let ac=null,st=0,pt=null,ok=0;
+function goFull(){
+  if(!ok&&!document.fullscreenElement){let e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e).catch?.(()=>{})}
+  if(!ac){let A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}
+  if(ac&&ac.state==='suspended')ac.resume();
+  if(ac&&!st){st=1;let n=ac.currentTime,o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o1.type=o2.type='sawtooth';o1.frequency.value=42;o2.frequency.value=59.4;f.type='lowpass';f.frequency.value=140;g.gain.value=.18;o1.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o1.start();o2.start()}
+}
+function horn(){
+  if(!ac)return;if(ac.state==='suspended')ac.resume();let n=ac.currentTime,d=1.45;
+  [55,58.2,110].forEach(fq=>{let o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(fq,n);o.frequency.linearRampToValueAtTime(fq*.91,n+d);f.type='lowpass';f.frequency.setValueAtTime(680,n);f.frequency.exponentialRampToValueAtTime(210,n+d);g.gain.setValueAtTime(.01,n);g.gain.linearRampToValueAtTime(.26,n+.05);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)})
+}
+function popAlert(){
+  if(ok)return;let p=document.getElementById('pop');p.style.display='flex';horn();navigator.vibrate?.([450,100,550]);
+  clearTimeout(pt);pt=setTimeout(()=>p.style.display='none',2500)
+}
+function stinger(){
+  if(!ac)return;let n=ac.currentTime,b=ac.createOscillator(),bg=ac.createGain(),s=ac.createOscillator(),sg=ac.createGain();
+  b.type=s.type='sawtooth';b.frequency.setValueAtTime(85,n);b.frequency.exponentialRampToValueAtTime(24,n+1.5);bg.gain.setValueAtTime(.35,n);bg.gain.exponentialRampToValueAtTime(.001,n+1.5);
+  s.frequency.setValueAtTime(1150,n);s.frequency.exponentialRampToValueAtTime(110,n+.8);sg.gain.setValueAtTime(.14,n);sg.gain.exponentialRampToValueAtTime(.001,n+.8);
+  b.connect(bg);bg.connect(ac.destination);s.connect(sg);sg.connect(ac.destination);b.start(n);b.stop(n+1.5);s.start(n);s.stop(n+.8)
+}
+const L=["Booting Windows kernel . . .","Boot error: 0x03527737 [CRITICAL]","Boot error: 0x0266712 [MBR CORRUPTED]","Bypassing system firewall . . . OK","!Memory section 0x0424* is locked!","!Injecting payload: UXCryptor_v4.exe","!Front camera stream: ACTIVE [REC]","!Microphone intercept: ENABLED","!Extracting messages & passwords . . . 100%","!Service UXCryptor started. Escape disabled.","!* SYSTEM BLOCKED! NO EXIT AVAILABLE."];
+for(let i=0;i<15;i++)history.pushState({l:1},"",location.href);
+window.addEventListener('popstate',()=>{if(!ok){history.pushState({l:1},"",location.href);document.getElementById('s3').style.display==='flex'?popAlert():horn()}});
+window.addEventListener('beforeunload',e=>{if(!ok){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(!ok&&!document.hidden&&document.getElementById('s3').style.display==='flex')popAlert()});
+setTimeout(()=>{
+  document.getElementById('h-art').classList.add('glitch');
+  setTimeout(()=>{document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='flex';runLog()},450)
+},1800);
+function runLog(){
+  let c=document.getElementById('log'),li=0;
+  function nxt(){
+    if(li>=L.length){setTimeout(()=>{document.getElementById('eye').classList.add('on');stinger();navigator.vibrate?.([250,80,450]);setTimeout(()=>{document.getElementById('s2').style.display='none';document.getElementById('s3').style.display='flex';startTmr();setTimeout(popAlert,2200)},2500)},200);return}
+    let t=L[li],p=document.createElement('p');if(t[0]==='!'){p.className='d';t=t.slice(1)}c.appendChild(p);let ci=0;
+    function ch(){if(ci<t.length){p.textContent+=t[ci++];setTimeout(ch,10)}else{li++;setTimeout(nxt,35)}}ch()
+  }nxt()
+}
+function startTmr(){let s=48*3600-1,e=document.getElementById('tmr');setInterval(()=>{if(s>0)s--;e.textContent=`ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: ${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},1000)}
+document.getElementById('inp').addEventListener('keydown',e=>{if(e.key==='Enter')chk()});
+function chk(){let i=document.getElementById('inp');if(i.value.trim()===KEY){ok=1;document.exitFullscreen?.().catch(()=>{});document.body.innerHTML='<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100dvh;background:#000;color:#0f0;font-family:monospace;text-align:center;padding:20px"><h1>😎 Система разблокирована</h1><p style="color:#fff;margin-top:10px">Не пугайся, это пранк!</p></div>'}else{i.value="";popAlert()}}
+</script>
+</body>
+</html>
