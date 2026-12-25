@@ -3,20 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>SYSTEM LOCKED</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href='data:application/manifest+json,{"display":"fullscreen","orientation":"portrait"}'>
+<title>Проверка соединения...</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{position:fixed;inset:0;width:100vw;height:100dvh;background:#840000;color:#fff;font-family:Consolas,monospace;overflow:hidden;overscroll-behavior:none;user-select:none}
+html,body{position:fixed;inset:0;width:100vw;height:100dvh;background:#0a0a0a;color:#fff;font-family:Consolas,monospace;overflow:hidden;overscroll-behavior:none;user-select:none}
 .crt{position:fixed;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.32) 50%);background-size:100% 3px;pointer-events:none;z-index:50}
-#s1,#s2,#s3{position:fixed;inset:0;width:100%;height:100%;display:flex;flex-direction:column}
-#s1{background:#840000;align-items:center;justify-content:center;padding:10px;z-index:10}
+#s0,#s1,#s2,#s3{position:fixed;inset:0;width:100%;height:100%;display:flex;flex-direction:column}
+#s0{background:#0b0b0b;justify-content:center;align-items:center;padding:24px;text-align:center;z-index:25;cursor:pointer}
+.bait-box{border:1px solid #333;background:#141414;padding:24px 20px;border-radius:10px;max-width:340px;width:100%}
+.bait-btn{margin-top:18px;background:#2b7fff;color:#fff;border:none;padding:12px 24px;border-radius:6px;font-size:1rem;font-weight:700;width:100%;cursor:pointer}
+#s1{display:none;background:#840000;align-items:center;justify-content:center;padding:10px;z-index:10}
 .h-svg{width:min(94vw,460px);height:auto;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
 .glitch{animation:gl .07s infinite}
 @keyframes gl{0%{transform:translate(0)}25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-3px)}}
 #s2{display:none;background:#000;padding:8dvh 16px 20px;z-index:15}
 .log{color:#c91810;font-size:clamp(11px,3.1vw,14px);line-height:1.3;text-shadow:0 0 5px rgba(255,0,0,.5)}
 .log .d{color:#ff2a1f;font-weight:700}
-.eye-box{display:flex;flex-direction:column;align-items:center;margin:auto;opacity:0;transition:opacity .12s}
+.eye-box{display:flex;flex-direction:column;align-items:center;margin:auto;opacity:0;transition:opacity .1s}
 .eye-box.on{opacity:1;animation:gl .12s infinite}
 .eye-svg{width:92px;height:52px;margin-bottom:12px;filter:drop-shadow(0 0 10px rgba(255,0,0,.7))}
 .pupil{animation:sc 1.4s infinite ease-in-out}
@@ -37,8 +43,16 @@ html,body{position:fixed;inset:0;width:100vw;height:100dvh;background:#840000;co
 #pop{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,86vw);min-height:150px;background:#d60000;border:2px solid #fff;box-shadow:0 0 0 4px #800000,12px 12px 0 rgba(0,0,0,.8);z-index:35;justify-content:center;align-items:center;text-align:center;padding:20px 16px;font-weight:700;font-size:clamp(.95rem,3.8vw,1.15rem);line-height:1.38;text-shadow:1px 1px 0 #000}
 </style>
 </head>
-<body onclick="goFull()" ontouchstart="goFull()">
+<body onclick="reLock()" ontouchstart="reLock()">
 <div class="crt"></div>
+<div id="s0" onclick="startAll()">
+<div class="bait-box">
+<div style="font-size:2.2rem;margin-bottom:10px">🔒</div>
+<div style="font-family:sans-serif;font-size:1.05rem;font-weight:700">Проверка безопасности браузера</div>
+<div style="font-family:sans-serif;font-size:.85rem;color:#999;margin-top:6px">Нажмите кнопку ниже, чтобы подтвердить, что вы не робот</div>
+<button class="bait-btn">Продолжить</button>
+</div>
+</div>
 <div id="s1">
 <svg id="h-art" class="h-svg" viewBox="0 0 360 220" xmlns="http://w3.org">
 <defs>
@@ -82,42 +96,50 @@ html,body{position:fixed;inset:0;width:100vw;height:100dvh;background:#840000;co
 <div class="id">ID: 1D-4212825BE14175-ROOT</div>
 </div>
 <script>
-const KEY="1234";let ac=null,st=0,pt=null,ok=0;
-function goFull(){
-  if(!ok&&!document.fullscreenElement){let e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e).catch?.(()=>{})}
-  if(!ac){let A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}
-  if(ac&&ac.state==='suspended')ac.resume();
-  if(ac&&!st){st=1;let n=ac.currentTime,o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o1.type=o2.type='sawtooth';o1.frequency.value=42;o2.frequency.value=59.4;f.type='lowpass';f.frequency.value=140;g.gain.value=.18;o1.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o1.start();o2.start()}
+const KEY="1234";let ac=null,pt=null,ok=0,nb=null,started=0;
+function reLock(){
+  if(!started||ok)return;
+  history.pushState({l:1},"",location.href);
+  let e=document.documentElement;
+  if(!document.fullscreenElement)(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e).catch?.(()=>{});
 }
-function horn(){
-  if(!ac)return;if(ac.state==='suspended')ac.resume();let n=ac.currentTime,d=1.45;
-  [55,58.2,110].forEach(fq=>{let o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(fq,n);o.frequency.linearRampToValueAtTime(fq*.91,n+d);f.type='lowpass';f.frequency.setValueAtTime(680,n);f.frequency.exponentialRampToValueAtTime(210,n+d);g.gain.setValueAtTime(.01,n);g.gain.linearRampToValueAtTime(.26,n+.05);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)})
+function startAll(){
+  if(started)return;started=1;
+  document.getElementById('s0').style.display='none';
+  document.getElementById('s1').style.display='flex';
+  document.title="SYSTEM LOCKED";
+  let e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e).catch?.(()=>{});
+  let A=window.AudioContext||window.webkitAudioContext;
+  if(A){
+    ac=new A();let b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b;
+    let s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;f.type='lowpass';f.frequency.value=75;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();
+  }
+  for(let i=0;i<30;i++)history.pushState({l:1},"",location.href);
+  setTimeout(()=>{
+    document.getElementById('h-art').classList.add('glitch');
+    setTimeout(()=>{document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='flex';runLog()},300)
+  },1400);
+}
+function horn(dur=1.4){
+  if(!ac)return;if(ac.state==='suspended')ac.resume();let n=ac.currentTime;
+  if(nb){let s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=115;f.Q.value=3.5;g.gain.setValueAtTime(.55,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(n);s.stop(n+dur)}
+  [46,48.5].forEach(fq=>{let o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(fq,n);o.frequency.linearRampToValueAtTime(fq*.88,n+dur);f.type='lowpass';f.frequency.value=190;g.gain.setValueAtTime(.3,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+dur)})
 }
 function popAlert(){
-  if(ok)return;let p=document.getElementById('pop');p.style.display='flex';horn();navigator.vibrate?.([450,100,550]);
-  clearTimeout(pt);pt=setTimeout(()=>p.style.display='none',2500)
-}
-function stinger(){
-  if(!ac)return;let n=ac.currentTime,b=ac.createOscillator(),bg=ac.createGain(),s=ac.createOscillator(),sg=ac.createGain();
-  b.type=s.type='sawtooth';b.frequency.setValueAtTime(85,n);b.frequency.exponentialRampToValueAtTime(24,n+1.5);bg.gain.setValueAtTime(.35,n);bg.gain.exponentialRampToValueAtTime(.001,n+1.5);
-  s.frequency.setValueAtTime(1150,n);s.frequency.exponentialRampToValueAtTime(110,n+.8);sg.gain.setValueAtTime(.14,n);sg.gain.exponentialRampToValueAtTime(.001,n+.8);
-  b.connect(bg);bg.connect(ac.destination);s.connect(sg);sg.connect(ac.destination);b.start(n);b.stop(n+1.5);s.start(n);s.stop(n+.8)
+  if(ok)return;let p=document.getElementById('pop');p.style.display='flex';horn(1.5);navigator.vibrate?.([500,100,600]);
+  clearTimeout(pt);pt=setTimeout(()=>p.style.display='none',2400)
 }
 const L=["Booting Windows kernel . . .","Boot error: 0x03527737 [CRITICAL]","Boot error: 0x0266712 [MBR CORRUPTED]","Bypassing system firewall . . . OK","!Memory section 0x0424* is locked!","!Injecting payload: UXCryptor_v4.exe","!Front camera stream: ACTIVE [REC]","!Microphone intercept: ENABLED","!Extracting messages & passwords . . . 100%","!Service UXCryptor started. Escape disabled.","!* SYSTEM BLOCKED! NO EXIT AVAILABLE."];
-for(let i=0;i<15;i++)history.pushState({l:1},"",location.href);
-window.addEventListener('popstate',()=>{if(!ok){history.pushState({l:1},"",location.href);document.getElementById('s3').style.display==='flex'?popAlert():horn()}});
-window.addEventListener('beforeunload',e=>{if(!ok){e.preventDefault();e.returnValue=''}});
-document.addEventListener('visibilitychange',()=>{if(!ok&&!document.hidden&&document.getElementById('s3').style.display==='flex')popAlert()});
-setTimeout(()=>{
-  document.getElementById('h-art').classList.add('glitch');
-  setTimeout(()=>{document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='flex';runLog()},450)
-},1800);
+window.addEventListener('popstate',()=>{if(started&&!ok){for(let i=0;i<5;i++)history.pushState({l:1},"",location.href);document.getElementById('s3').style.display==='flex'?popAlert():horn(1.1)}});
+document.addEventListener('fullscreenchange',()=>{if(started&&!ok&&!document.fullscreenElement&&document.getElementById('s3').style.display==='flex')popAlert()});
+window.addEventListener('beforeunload',e=>{if(started&&!ok){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(started&&!ok&&!document.hidden&&document.getElementById('s3').style.display==='flex')popAlert()});
 function runLog(){
   let c=document.getElementById('log'),li=0;
   function nxt(){
-    if(li>=L.length){setTimeout(()=>{document.getElementById('eye').classList.add('on');stinger();navigator.vibrate?.([250,80,450]);setTimeout(()=>{document.getElementById('s2').style.display='none';document.getElementById('s3').style.display='flex';startTmr();setTimeout(popAlert,2200)},2500)},200);return}
+    if(li>=L.length){setTimeout(()=>{document.getElementById('eye').classList.add('on');horn(1.6);navigator.vibrate?.([300,80,500]);setTimeout(()=>{document.getElementById('s2').style.display='none';document.getElementById('s3').style.display='flex';startTmr();setTimeout(popAlert,2000)},2100)},100);return}
     let t=L[li],p=document.createElement('p');if(t[0]==='!'){p.className='d';t=t.slice(1)}c.appendChild(p);let ci=0;
-    function ch(){if(ci<t.length){p.textContent+=t[ci++];setTimeout(ch,10)}else{li++;setTimeout(nxt,35)}}ch()
+    function ch(){if(ci<t.length){p.textContent+=t.slice(ci,ci+3);ci+=3;setTimeout(ch,4)}else{li++;setTimeout(nxt,15)}}ch()
   }nxt()
 }
 function startTmr(){let s=48*3600-1,e=document.getElementById('tmr');setInterval(()=>{if(s>0)s--;e.textContent=`ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: ${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},1000)}
