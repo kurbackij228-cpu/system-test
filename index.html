@@ -2,112 +2,106 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CRITICAL SYSTEM FAILURE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SYSTEM LOCKED</title>
 <style>
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  body {
-    background-color: #6b0000;
+  html, body {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    background-color: #840000;
     color: #ffffff;
     font-family: 'Consolas', 'Courier New', monospace;
-    height: 100vh;
-    width: 100vw;
     overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
     user-select: none;
   }
 
   .crt-lines {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+    inset: 0;
+    background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
     background-size: 100% 3px;
     pointer-events: none;
-    z-index: 40;
+    z-index: 50;
   }
 
   .vignette {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.9);
+    inset: 0;
+    box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85);
     pointer-events: none;
-    z-index: 35;
+    z-index: 45;
   }
 
-  /* ЭКРАН 1: Сутулый силуэт хакера */
-  #scene-1 {
+  /* ЭКРАН 1: ТОЧНЫЙ ТОЧЕЧНЫЙ ХАКЕР ЗА НОУТБУКОМ (1 В 1 КАК НА СКРИНШОТЕ) */
+  #scene-hacker {
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
-    background-color: #6b0000;
+    background-color: #840000;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    padding-left: 1vw;
-    animation: bgPulse 1.8s infinite alternate;
+    justify-content: center;
+    padding: 10px;
+    z-index: 10;
   }
 
-  @keyframes bgPulse {
-    0% { background-color: #590000; }
-    100% { background-color: #8a0000; }
+  .hacker-svg {
+    width: min(94vw, 460px);
+    height: auto;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
   }
 
-  pre#hacker-ascii {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: clamp(6px, 2.15vw, 14px);
-    line-height: 1.02;
-    color: #f5dada;
-    font-weight: bold;
-    white-space: pre;
-    letter-spacing: 0.3px;
-    text-shadow: 0 0 8px rgba(255, 0, 0, 0.6);
+  .glitch-out {
+    animation: hackerGlitch 0.07s infinite;
   }
 
-  .glitch-jitter {
-    animation: jitter 0.07s infinite;
+  @keyframes hackerGlitch {
+    0% { transform: translate(0, 0); filter: brightness(1); }
+    25% { transform: translate(-5px, 3px); filter: brightness(1.6); }
+    50% { transform: translate(5px, -3px); filter: invert(0.15); }
+    75% { transform: translate(-3px, -3px); }
+    100% { transform: translate(4px, 2px); }
   }
 
-  @keyframes jitter {
-    0% { transform: translate(0, 0); }
-    25% { transform: translate(-3px, 2px); }
-    50% { transform: translate(3px, -2px); }
-    75% { transform: translate(-2px, -3px); }
-    100% { transform: translate(2px, 3px); }
-  }
-
-  /* ЭКРАН 2: Черный экран с побуквенным красным логом и глазом */
-  #scene-2 {
+  /* ЭКРАН 2: ЧЕРНЫЙ ЭКРАН С ПОБУКВЕННЫМ ЛОГОМ И ГЛАЗОМ */
+  #scene-boot {
     display: none;
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
     background-color: #000000;
-    position: relative;
     flex-direction: column;
     justify-content: flex-start;
-    padding-top: 10vh;
+    padding: 8dvh 16px 20px 16px;
+    z-index: 15;
   }
 
   .boot-log {
-    position: relative;
-    left: 14px;
-    width: calc(100% - 28px);
+    width: 100%;
     color: #c91810;
-    font-size: clamp(9.5px, 2.55vw, 13px);
-    line-height: 1.28;
-    text-shadow: 0 0 4px rgba(255, 0, 0, 0.45);
+    font-size: clamp(11px, 3.1vw, 14px);
+    line-height: 1.32;
+    text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
   }
 
   .boot-log p {
-    min-height: 1.28em;
+    min-height: 1.32em;
+    word-break: break-word;
   }
 
   .boot-log .danger-line {
@@ -116,7 +110,7 @@
   }
 
   .boot-log .blocked {
-    margin-top: 8px;
+    margin-top: 10px;
     color: #ff1a1a;
     font-weight: bold;
     letter-spacing: 1px;
@@ -127,104 +121,111 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin-top: 28px;
+    margin-top: auto;
+    margin-bottom: auto;
     opacity: 0;
-    transition: opacity 0.15s ease-in;
+    transition: opacity 0.12s ease-in;
   }
 
   .center-eye.visible {
     opacity: 1;
-    animation: eyeGlitch 0.14s infinite;
+    animation: eyeGlitch 0.12s infinite;
   }
 
   @keyframes eyeGlitch {
-    0%, 90%, 100% { transform: translate(0, 0); }
-    92% { transform: translate(-4px, 1px); }
-    95% { transform: translate(4px, -1px); }
-    98% { transform: translate(-2px, -2px); }
+    0%, 88%, 100% { transform: translate(0, 0); }
+    90% { transform: translate(-5px, 2px); }
+    94% { transform: translate(5px, -2px); }
+    97% { transform: translate(-3px, -2px); }
   }
 
   .eye-svg {
-    width: 84px;
-    height: 48px;
-    margin-bottom: 10px;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+    width: 92px;
+    height: 52px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.7));
   }
 
   .pupil {
-    animation: eyeScan 1.6s infinite ease-in-out;
+    animation: eyeScan 1.4s infinite ease-in-out;
   }
 
   @keyframes eyeScan {
     0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    75% { transform: translateX(6px); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
   }
 
   .alert-label {
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    font-size: clamp(20px, 5.4vw, 27px);
-    font-weight: 600;
+    font-size: clamp(22px, 6.2vw, 30px);
+    font-weight: 700;
     letter-spacing: 2px;
     color: #ffffff;
     text-transform: uppercase;
     text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
+    text-align: center;
   }
 
-  /* ЭКРАН 3: Синий экран шифровальщика */
-  #scene-3 {
+  /* ЭКРАН 3: ВЕРТИКАЛЬНЫЙ СИНИЙ ЭКРАН БЛОКИРОВКИ */
+  #scene-lock {
     display: none;
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
-    background-color: #0000aa;
+    background-color: #000099;
     color: #ffffff;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 12px;
-    position: relative;
+    padding: 14px;
+    z-index: 20;
   }
 
   .dos-box {
     width: 100%;
-    max-width: 700px;
+    max-width: 480px;
     border: 2px solid #ffffff;
-    padding: 14px 16px;
-    background-color: #0000aa;
+    padding: 16px 14px;
+    background-color: #000099;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
     position: relative;
   }
 
   .dos-title {
     background-color: #ffffff;
-    color: #0000aa;
+    color: #000099;
     font-weight: bold;
     text-align: center;
-    padding: 3px 12px;
-    margin: -14px auto 12px auto;
+    padding: 4px 10px;
+    margin: -16px auto 14px auto;
     width: fit-content;
-    font-size: clamp(0.85rem, 2.8vw, 1.08rem);
+    font-size: clamp(0.85rem, 3.6vw, 1.05rem);
     text-transform: uppercase;
   }
 
   .dos-text {
-    font-size: clamp(0.72rem, 2.3vw, 0.94rem);
-    line-height: 1.38;
+    font-size: clamp(0.76rem, 3.1vw, 0.92rem);
+    line-height: 1.42;
+    text-align: left;
   }
 
   .timer-box {
-    margin-top: 10px;
-    padding: 5px;
+    margin-top: 12px;
+    padding: 6px;
     border: 1px dashed #ff5555;
     text-align: center;
     color: #ff5555;
     font-weight: bold;
-    font-size: clamp(0.8rem, 2.5vw, 1rem);
+    font-size: clamp(0.82rem, 3.3vw, 0.98rem);
   }
 
   .dos-tg {
-    margin-top: 10px;
-    font-size: clamp(0.75rem, 2.4vw, 0.96rem);
+    margin-top: 12px;
+    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
     text-align: center;
+    line-height: 1.35;
   }
 
   .dos-tg span {
@@ -235,10 +236,10 @@
 
   .input-title {
     text-align: center;
-    margin-top: 12px;
-    margin-bottom: 6px;
+    margin-top: 14px;
+    margin-bottom: 8px;
     font-weight: bold;
-    font-size: clamp(0.8rem, 2.5vw, 0.98rem);
+    font-size: clamp(0.82rem, 3.3vw, 0.98rem);
   }
 
   .code-field {
@@ -246,28 +247,31 @@
     background-color: #ffffff;
     color: #000000;
     border: none;
-    padding: 7px 10px;
+    padding: 10px;
     font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 1rem;
+    font-size: 1.1rem;
     font-weight: bold;
     outline: none;
     text-align: center;
+    user-select: text;
   }
 
   .dos-bottom {
     width: 100%;
-    max-width: 700px;
+    max-width: 480px;
     display: flex;
     justify-content: space-between;
-    margin-top: 8px;
-    font-size: clamp(0.68rem, 2.1vw, 0.84rem);
+    align-items: center;
+    margin-top: 10px;
+    font-size: clamp(0.72rem, 2.8vw, 0.85rem);
     color: #b0b0ff;
   }
 
   .enter-trigger {
-    background: none;
+    background-color: #ffffff;
     border: none;
-    color: #ffffff;
+    color: #000099;
+    padding: 6px 14px;
     font-family: inherit;
     font-size: inherit;
     font-weight: bold;
@@ -276,89 +280,127 @@
 
   .bottom-id {
     position: fixed;
-    bottom: 10px;
+    bottom: 12px;
     left: 14px;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     color: #cccccc;
   }
 
-  #status-msg {
-    margin-top: 6px;
-    text-align: center;
-    font-size: 0.82rem;
-    min-height: 1.1em;
-    color: #ff5555;
-    font-weight: bold;
-  }
-
-  /* КРАСНОЕ ОКНО ПРЕДУПРЕЖДЕНИЯ ПОВЕРХ СИНЕГО ЭКРАНА (КАК НА СКРИНШОТЕ) */
+  /* КРАСНОЕ ОКНО ПРЕДУПРЕЖДЕНИЯ ПОВЕРХ СИНЕГО ЭКРАНА */
   #cheat-popup {
     display: none;
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: min(340px, 84vw);
-    min-height: 150px;
+    width: min(340px, 86vw);
+    min-height: 155px;
     background-color: #d60000;
     border: 2px solid #ffffff;
-    box-shadow: 0 0 0 4px #800000, 12px 12px 0px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 0 0 4px #800000, 12px 12px 0px rgba(0, 0, 0, 0.8);
     color: #ffffff;
-    z-index: 30;
+    z-index: 35;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
     padding: 20px 16px;
-    animation: popupShake 0.08s 6;
   }
 
   .popup-title {
-    font-size: clamp(0.9rem, 3.2vw, 1.12rem);
+    font-size: clamp(0.95rem, 3.8vw, 1.15rem);
     font-weight: bold;
-    line-height: 1.35;
+    line-height: 1.38;
     text-shadow: 1px 1px 0 #000;
   }
 
   @keyframes popupShake {
     0% { transform: translate(-50%, -50%); }
-    25% { transform: translate(calc(-50% - 6px), calc(-50% + 4px)); }
-    50% { transform: translate(calc(-50% + 6px), calc(-50% - 4px)); }
-    75% { transform: translate(calc(-50% - 4px), calc(-50% - 4px)); }
+    25% { transform: translate(calc(-50% - 7px), calc(-50% + 5px)); }
+    50% { transform: translate(calc(-50% + 7px), calc(-50% - 5px)); }
+    75% { transform: translate(calc(-50% - 5px), calc(-50% - 5px)); }
     100% { transform: translate(-50%, -50%); }
   }
 </style>
 </head>
-<body onclick="unlockAudio()" ontouchstart="unlockAudio()">
+<body onclick="engageFullExperience()" ontouchstart="engageFullExperience()">
 
 <div class="crt-lines"></div>
 <div class="vignette"></div>
 
-<!-- СЦЕНА 1: СУТУЛЫЙ СИЛУЭТ ХАКЕРА В КАПЮШОНЕ -->
-<div id="scene-1">
-<pre id="hacker-ascii">
-              ..::::::::..
-            .::::::::::::::.
-           .::::::::'  '::::.
-          .:::::::'      ':::.          000\
-         .:::::::'        ':::.        00000\
-        .::::::::          ':::.      00000000
-       .:::::::::           '::.    / 0000000
-      .::::::::::.          .:'    /  DOOOOOOO
-     .::::::::::::..      ..:'    /    DOOOOO
-    .::::::::::::::::....::'     /      DOOOO
-   .:::::::::::::::::::::::#    /        DOOO
-  .:::::::::::::::::::::::::#  /         DOOO
-  ::::::::::::::::::::::::::##/          DOO
-  ::::::::::::::::::::::::::#            DOO
-  :::::::::::::::::: // ::::#            OO
-  ::::::::::::::::: // :::::#            OO
-  :::::::::::::::: // ::::::#            O
-</pre>
+<!-- ЭКРАН 1: ТОЧЕЧНЫЙ СИЛУЭТ ХАКЕРА С РУКОЙ И НОУТБУКОМ (КАК НА СКРИНШОТЕ) -->
+<div id="scene-hacker">
+  <svg id="hacker-art" class="hacker-svg" viewBox="0 0 360 220" xmlns="http://w3.org">
+    <defs>
+      <!-- Паттерн из мелких белых точек, имитирующий точечный ASCII-арт -->
+      <pattern id="dotMatrix" x="0" y="0" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.45" fill="#ffffff" />
+      </pattern>
+      <!-- Паттерн потемнее для складок капюшона и тени -->
+      <pattern id="dotDark" x="0" y="0" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.15" fill="rgba(255,255,255,0.55)" />
+      </pattern>
+    </defs>
+
+    <!-- 1. Плавный сгорбленный силуэт капюшона, спины и вытянутой руки к ноутбуку -->
+    <path d="
+      M 18 205
+      C 15 165, 22 125, 42 98
+      C 52 84, 58 72, 62 56
+      C 67 34, 86 22, 108 25
+      C 127 28, 138 43, 141 62
+      L 124 88
+      C 138 98, 152 115, 162 135
+      L 204 156
+      C 210 159, 210 167, 202 169
+      L 154 166
+      C 142 165, 132 156, 125 144
+      L 122 205
+      Z" fill="url(#dotMatrix)" />
+
+    <!-- 2. Темный вырез внутри капюшона (профиль лица в тени) -->
+    <path d="
+      M 116 36
+      C 128 42, 134 55, 133 68
+      L 119 88
+      C 109 83, 104 70, 106 54
+      C 107 44, 111 38, 116 36
+      Z" fill="#840000" />
+
+    <!-- 3. Складка/тень на рукаве и груди -->
+    <path d="
+      M 95 105
+      C 110 118, 122 135, 130 152
+      L 112 152
+      C 104 136, 96 120, 88 110
+      Z" fill="url(#dotDark)" />
+
+    <!-- 4. Крышка ноутбука (наклонная линия экраном к хакеру) -->
+    <line x1="196" y1="168" x2="228" y2="112" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3" />
+    <line x1="175" y1="168" x2="215" y2="168" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3" />
+
+    <!-- 5. Блок символов 000 / DOOOO от экрана ноутбука (точь-в-точь как на скриншоте) -->
+    <g fill="#ffffff" font-family="'Courier New', monospace" font-weight="bold" font-size="9.5">
+      <text x="234" y="88">000\</text>
+      <text x="230" y="96">00000\</text>
+      <text x="226" y="104">00000000</text>
+      <text x="233" y="112">0000000</text>
+      <text x="242" y="120">DOOOOOOO</text>
+      <text x="252" y="128">DOOOO</text>
+      <text x="260" y="136">DOOO</text>
+      <text x="267" y="144">DOOO</text>
+      <text x="273" y="152">DOOO</text>
+      <text x="278" y="160">DOO</text>
+      <text x="282" y="168">DOO</text>
+      <text x="286" y="176">OO</text>
+      <text x="288" y="184">OO</text>
+      <text x="290" y="192">O</text>
+    </g>
+  </svg>
 </div>
 
-<!-- СЦЕНА 2: ЧЕРНЫЙ ЭКРАН С ПОБУКВЕННЫМ ЛОГОМ И ГЛАЗОМ -->
-<div id="scene-2">
+<!-- ЭКРАН 2: ЧЕРНЫЙ ЭКРАН С ЛОГОМ И ГЛАЗОМ -->
+<div id="scene-boot">
   <div class="boot-log" id="boot-log"></div>
   <div class="center-eye" id="center-eye">
     <svg class="eye-svg" viewBox="0 0 100 56" fill="none">
@@ -374,12 +416,12 @@
   </div>
 </div>
 
-<!-- СЦЕНА 3: ЗЛОБНЫЙ СИНИЙ ЭКРАН ШИФРОВАЛЬЩИКА -->
-<div id="scene-3">
+<!-- ЭКРАН 3: ВЕРТИКАЛЬНЫЙ СИНИЙ ЭКРАН БЛОКИРОВКИ -->
+<div id="scene-lock">
   <div class="dos-box">
-    <div class="dos-title">ВНИМАНИЕ! ВАШЕ УСТРОЙСТВО ЗАХВАЧЕНО!</div>
+    <div class="dos-title">ВНИМАНИЕ! УСТРОЙСТВО ЗАХВАЧЕНО!</div>
     <div class="dos-text">
-      Вы совершили фатальную ошибку, открыв этот файл. Все разделы памяти, личные переписки, фотографии, пароли и системные файлы зашифрованы необратимым алгоритмом UXCryptor-X. Фронтальная камера и микрофон переведены в режим скрытой трансляции, ваше точное местоположение уже зафиксировано на удаленном сервере. Любая попытка перезагрузить устройство, закрыть вкладку или сбросить систему приведет к мгновенному уничтожению загрузчика и полному выжиганию контроллера памяти без шанса на восстановление.
+      Вы совершили фатальную ошибку, открыв этот файл. Все разделы памяти, личные переписки, фотографии, пароли и системные файлы зашифрованы необратимым алгоритмом UXCryptor-X. Фронтальная камера и микрофон переведены в режим скрытой трансляции, ваше точное местоположение уже зафиксировано на удаленном сервере. Любая попытка перезагрузить устройство, выйти из окна или сбросить систему приведет к мгновенному уничтожению загрузчика и выжиганию контроллера памяти без шанса на восстановление.
     </div>
     <div class="timer-box" id="countdown">ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: 47:59:59</div>
     <div class="dos-tg">
@@ -387,16 +429,15 @@
     </div>
     <div class="input-title">Введите код разблокировки:</div>
     <input type="text" id="code-input" class="code-field" autocomplete="off">
-    <div id="status-msg"></div>
   </div>
 
-  <!-- КРАСНОЕ ОКНО ПОВЕРХ СИНЕГО ЭКРАНА -->
+  <!-- КРАСНОЕ ОКНО ПРИ ПОПЫТКЕ ВЫЙТИ ИЛИ ОБМАНУТЬ -->
   <div id="cheat-popup">
     <div class="popup-title">Замечена и остановлена попытка<br>обмануть систему!</div>
   </div>
 
   <div class="dos-bottom">
-    <span>HOST: DESKTOP-V6C9IJC [COMPROMISED]</span>
+    <span>HOST: DESKTOP-V6C9IJC [LOCKED]</span>
     <button class="enter-trigger" onclick="verifyCode()">Enter [Ввод]</button>
   </div>
 
@@ -408,8 +449,20 @@
   let audioCtx = null;
   let audioStarted = false;
   let popupTimer = null;
+  let isUnlocked = false;
 
-  function unlockAudio() {
+  function engageFullExperience() {
+    if (!isUnlocked) {
+      const elem = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen().catch(() => {});
+        } else if (elem.webkitRequestFullscreen) {
+          elem.webkitRequestFullscreen();
+        }
+      }
+    }
+
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
@@ -422,7 +475,6 @@
     }
   }
 
-  // Постоянный мрачный гул на фоне
   function startHorrorDrone() {
     try {
       const now = audioCtx.currentTime;
@@ -438,7 +490,7 @@
 
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(140, now);
-      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.setValueAtTime(0.18, now);
 
       osc1.connect(filter);
       osc2.connect(filter);
@@ -450,17 +502,15 @@
     } catch (e) {}
   }
 
-  // Тот самый ЗЛОБНЫЙ ТЯЖЕЛЫЙ ГУДОК (как гудок поезда/корабля + низкий рев)
   function playEvilHorn() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
       const now = audioCtx.currentTime;
-      const duration = 1.4;
-
-      // Три расстроенные пилы в низком регистре дают жесткий "злобный гудок"
+      const duration = 1.45;
       const freqs = [55, 58.2, 110];
+
       freqs.forEach((f) => {
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -468,16 +518,15 @@
 
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(f, now);
-        // Легкое проседание тона в конце гудка
-        osc.frequency.linearRampToValueAtTime(f * 0.92, now + duration);
+        osc.frequency.linearRampToValueAtTime(f * 0.91, now + duration);
 
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(650, now);
-        filter.frequency.exponentialRampToValueAtTime(220, now + duration);
+        filter.frequency.setValueAtTime(680, now);
+        filter.frequency.exponentialRampToValueAtTime(210, now + duration);
 
         gain.gain.setValueAtTime(0.01, now);
-        gain.gain.linearRampToValueAtTime(0.24, now + 0.05);
-        gain.gain.setValueAtTime(0.24, now + duration - 0.25);
+        gain.gain.linearRampToValueAtTime(0.26, now + 0.05);
+        gain.gain.setValueAtTime(0.26, now + duration - 0.25);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
         osc.connect(filter);
@@ -490,18 +539,17 @@
     } catch (e) {}
   }
 
-  // Показ красного окна "Замечена и остановлена попытка обмануть систему!"
   function triggerCheatPopup() {
+    if (isUnlocked) return;
     const popup = document.getElementById('cheat-popup');
     popup.style.display = 'flex';
-    // Перезапуск анимации тряски
     popup.style.animation = 'none';
     popup.offsetHeight;
     popup.style.animation = 'popupShake 0.08s 6';
 
     playEvilHorn();
     if (navigator.vibrate) {
-      navigator.vibrate([400, 100, 500]);
+      navigator.vibrate([450, 100, 550]);
     }
 
     clearTimeout(popupTimer);
@@ -517,7 +565,7 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'square';
-      osc.frequency.setValueAtTime(180 + Math.random() * 90, now);
+      osc.frequency.setValueAtTime(190 + Math.random() * 90, now);
       gain.gain.setValueAtTime(0.025, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
       osc.connect(gain);
@@ -564,7 +612,6 @@
     { text: "Boot error: 0x03527737 [CRITICAL]", danger: false },
     { text: "Boot error: 0x0266712 [MBR CORRUPTED]", danger: false },
     { text: "Boot error: 0x02897593", danger: false },
-    { text: "Boot error: 0x01447812", danger: false },
     { text: "Bypassing system firewall . . . OK", danger: false },
     { text: "Memory section at address 0x0424* is locked!", danger: true },
     { text: "Injecting payload: UXCryptor_v4.exe", danger: true },
@@ -575,17 +622,49 @@
     { text: "* SYSTEM BLOCKED! NO EXIT AVAILABLE.", danger: true, isBlocked: true }
   ];
 
-  // 1 -> 2 переход
-  setTimeout(() => {
-    document.getElementById('hacker-ascii').classList.add('glitch-jitter');
-    setTimeout(() => {
-      document.getElementById('scene-1').style.display = 'none';
-      document.getElementById('scene-2').style.display = 'flex';
-      typeBootLog();
-    }, 600);
-  }, 1500);
+  function installTrap() {
+    for (let i = 0; i < 15; i++) {
+      history.pushState({ locked: true }, "", location.href);
+    }
 
-  // Побуквенный быстрый вывод
+    window.addEventListener('popstate', () => {
+      if (!isUnlocked) {
+        history.pushState({ locked: true }, "", location.href);
+        if (document.getElementById('scene-lock').style.display === 'flex') {
+          triggerCheatPopup();
+        } else {
+          playEvilHorn();
+        }
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (!isUnlocked) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!isUnlocked && !document.hidden && document.getElementById('scene-lock').style.display === 'flex') {
+        triggerCheatPopup();
+      }
+    });
+  }
+
+  function startSequence() {
+    installTrap();
+
+    setTimeout(() => {
+      document.getElementById('hacker-art').classList.add('glitch-out');
+      setTimeout(() => {
+        document.getElementById('scene-hacker').style.display = 'none';
+        document.getElementById('scene-boot').style.display = 'flex';
+        typeBootLog();
+      }, 450);
+    }, 1800);
+  }
+
   function typeBootLog() {
     const container = document.getElementById('boot-log');
     let lineIdx = 0;
@@ -597,94 +676,14 @@
           playHorrorStinger();
           if (navigator.vibrate) navigator.vibrate([250, 80, 450]);
 
-          // Переход на синий экран
           setTimeout(() => {
-            document.getElementById('scene-2').style.display = 'none';
-            document.getElementById('scene-3').style.display = 'flex';
+            document.getElementById('scene-boot').style.display = 'none';
+            document.getElementById('scene-lock').style.display = 'flex';
             startCountdown();
-            activateAntiEscape();
-            document.getElementById('code-input').focus();
 
-            // Автоматический выброс красного окна через 2.2 сек на синем экране
             setTimeout(() => {
               triggerCheatPopup();
             }, 2200);
-          }, 2600);
-        }, 250);
+          }, 2500);
+        }, 200);
         return;
-      }
-
-      const item = logScript[lineIdx];
-      const p = document.createElement('p');
-      if (item.danger) p.classList.add('danger-line');
-      if (item.isBlocked) p.classList.add('blocked');
-      container.appendChild(p);
-
-      let charIdx = 0;
-      const fullText = item.text;
-
-      function typeChar() {
-        if (charIdx < fullText.length) {
-          p.textContent += fullText[charIdx];
-          if (charIdx % 3 === 0) playTick();
-          charIdx++;
-          setTimeout(typeChar, 11);
-        } else {
-          lineIdx++;
-          setTimeout(typeLine, 45);
-        }
-      }
-      typeChar();
-    }
-
-    typeLine();
-  }
-
-  // Ловушка на попытку выйти, нажать "Назад" или свернуть вкладку
-  function activateAntiEscape() {
-    history.pushState(null, null, location.href);
-    window.addEventListener('popstate', () => {
-      history.pushState(null, null, location.href);
-      triggerCheatPopup();
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && document.getElementById('scene-3').style.display === 'flex') {
-        triggerCheatPopup();
-      }
-    });
-  }
-
-  function startCountdown() {
-    let totalSeconds = 48 * 3600 - 1;
-    const timerEl = document.getElementById('countdown');
-    setInterval(() => {
-      if (totalSeconds > 0) totalSeconds--;
-      const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-      const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
-      const s = String(totalSeconds % 60).padStart(2, '0');
-      timerEl.textContent = `ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: ${h}:${m}:${s}`;
-    }, 1000);
-  }
-
-  // Проверка кода
-  const input = document.getElementById('code-input');
-  const msg = document.getElementById('status-msg');
-
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') verifyCode();
-  });
-
-  function verifyCode() {
-    if (input.value.trim() === UNLOCK_KEY) {
-      msg.style.color = "#55ff55";
-      msg.textContent = "КОД ПРИНЯТ! ЭТО БЫЛ РОЗЫГРЫШ :)";
-      setTimeout(() => {
-        document.body.innerHTML = `
-          <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;background:#000;color:#0f0;font-family:monospace;text-align:center;padding:20px;">
-            <h1 style="font-size:1.8rem;margin-bottom:10px;">Система разблокирована</h1>
-            <p style="color:#fff;">Не пугайся, с твоим телефоном всё в порядке — это пранк!</p>
-          </div>
-        `;
-      }, 1000);
-    } else {
