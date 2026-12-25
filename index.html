@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>System</title>
+<title>CRITICAL SYSTEM FAILURE</title>
 <style>
   * {
     box-sizing: border-box;
@@ -12,7 +12,7 @@
   }
 
   body {
-    background-color: #840000;
+    background-color: #6b0000;
     color: #ffffff;
     font-family: 'Consolas', 'Courier New', monospace;
     height: 100vh;
@@ -21,28 +21,70 @@
     user-select: none;
   }
 
-  /* ЭКРАН 1: Точный сутулый силуэт хакера со скриншота */
+  .crt-lines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+    background-size: 100% 3px;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .vignette {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+    z-index: 35;
+  }
+
+  /* ЭКРАН 1: Сутулый силуэт хакера */
   #scene-1 {
     width: 100%;
     height: 100%;
-    background-color: #840000;
+    background-color: #6b0000;
     display: flex;
     align-items: center;
     justify-content: flex-start;
     padding-left: 1vw;
+    animation: bgPulse 1.8s infinite alternate;
+  }
+
+  @keyframes bgPulse {
+    0% { background-color: #590000; }
+    100% { background-color: #8a0000; }
   }
 
   pre#hacker-ascii {
     font-family: 'Courier New', Courier, monospace;
     font-size: clamp(6px, 2.15vw, 14px);
     line-height: 1.02;
-    color: #f5e6e6;
+    color: #f5dada;
     font-weight: bold;
     white-space: pre;
     letter-spacing: 0.3px;
+    text-shadow: 0 0 8px rgba(255, 0, 0, 0.6);
   }
 
-  /* ЭКРАН 2: Черный экран с красным логом и глазом */
+  .glitch-jitter {
+    animation: jitter 0.07s infinite;
+  }
+
+  @keyframes jitter {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-3px, 2px); }
+    50% { transform: translate(3px, -2px); }
+    75% { transform: translate(-2px, -3px); }
+    100% { transform: translate(2px, 3px); }
+  }
+
+  /* ЭКРАН 2: Черный экран с побуквенным красным логом и глазом */
   #scene-2 {
     display: none;
     width: 100%;
@@ -50,21 +92,34 @@
     background-color: #000000;
     position: relative;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    padding-top: 10vh;
   }
 
   .boot-log {
-    position: absolute;
+    position: relative;
     left: 14px;
-    top: 29%;
-    color: #b81d13;
-    font-size: clamp(9.5px, 2.5vw, 13px);
-    line-height: 1.24;
+    width: calc(100% - 28px);
+    color: #c91810;
+    font-size: clamp(9.5px, 2.55vw, 13px);
+    line-height: 1.28;
+    text-shadow: 0 0 4px rgba(255, 0, 0, 0.45);
+  }
+
+  .boot-log p {
+    min-height: 1.28em;
+  }
+
+  .boot-log .danger-line {
+    color: #ff2a1f;
+    font-weight: bold;
   }
 
   .boot-log .blocked {
-    margin-top: 10px;
-    color: #d62418;
+    margin-top: 8px;
+    color: #ff1a1a;
+    font-weight: bold;
+    letter-spacing: 1px;
   }
 
   .center-eye {
@@ -72,38 +127,48 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin-top: 75px;
+    margin-top: 28px;
     opacity: 0;
-    transition: opacity 0.2s ease-in;
+    transition: opacity 0.15s ease-in;
   }
 
   .center-eye.visible {
     opacity: 1;
+    animation: eyeGlitch 0.14s infinite;
+  }
+
+  @keyframes eyeGlitch {
+    0%, 90%, 100% { transform: translate(0, 0); }
+    92% { transform: translate(-4px, 1px); }
+    95% { transform: translate(4px, -1px); }
+    98% { transform: translate(-2px, -2px); }
   }
 
   .eye-svg {
-    width: 76px;
-    height: 44px;
+    width: 84px;
+    height: 48px;
     margin-bottom: 10px;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
   }
 
   .pupil {
-    animation: eyeScan 2.2s infinite ease-in-out;
+    animation: eyeScan 1.6s infinite ease-in-out;
   }
 
   @keyframes eyeScan {
     0%, 100% { transform: translateX(0); }
-    30% { transform: translateX(-4px); }
-    70% { transform: translateX(4px); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
   }
 
   .alert-label {
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    font-size: clamp(18px, 4.8vw, 24px);
-    font-weight: 400;
-    letter-spacing: 1px;
-    color: #e6e6e6;
+    font-size: clamp(20px, 5.4vw, 27px);
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #ffffff;
     text-transform: uppercase;
+    text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
   }
 
   /* ЭКРАН 3: Синий экран шифровальщика */
@@ -116,15 +181,17 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 14px;
+    padding: 12px;
+    position: relative;
   }
 
   .dos-box {
     width: 100%;
-    max-width: 680px;
+    max-width: 700px;
     border: 2px solid #ffffff;
     padding: 14px 16px;
     background-color: #0000aa;
+    position: relative;
   }
 
   .dos-title {
@@ -132,30 +199,43 @@
     color: #0000aa;
     font-weight: bold;
     text-align: center;
-    padding: 2px 10px;
+    padding: 3px 12px;
     margin: -14px auto 12px auto;
     width: fit-content;
-    font-size: clamp(0.85rem, 2.8vw, 1.05rem);
+    font-size: clamp(0.85rem, 2.8vw, 1.08rem);
+    text-transform: uppercase;
   }
 
   .dos-text {
-    font-size: clamp(0.74rem, 2.35vw, 0.96rem);
-    line-height: 1.36;
+    font-size: clamp(0.72rem, 2.3vw, 0.94rem);
+    line-height: 1.38;
+  }
+
+  .timer-box {
+    margin-top: 10px;
+    padding: 5px;
+    border: 1px dashed #ff5555;
+    text-align: center;
+    color: #ff5555;
+    font-weight: bold;
+    font-size: clamp(0.8rem, 2.5vw, 1rem);
   }
 
   .dos-tg {
     margin-top: 10px;
-    font-size: clamp(0.74rem, 2.35vw, 0.96rem);
+    font-size: clamp(0.75rem, 2.4vw, 0.96rem);
+    text-align: center;
   }
 
   .dos-tg span {
     color: #ffff55;
     font-weight: bold;
+    text-decoration: underline;
   }
 
   .input-title {
     text-align: center;
-    margin-top: 14px;
+    margin-top: 12px;
     margin-bottom: 6px;
     font-weight: bold;
     font-size: clamp(0.8rem, 2.5vw, 0.98rem);
@@ -166,7 +246,7 @@
     background-color: #ffffff;
     color: #000000;
     border: none;
-    padding: 6px 10px;
+    padding: 7px 10px;
     font-family: 'Consolas', 'Courier New', monospace;
     font-size: 1rem;
     font-weight: bold;
@@ -176,11 +256,11 @@
 
   .dos-bottom {
     width: 100%;
-    max-width: 680px;
+    max-width: 700px;
     display: flex;
     justify-content: space-between;
     margin-top: 8px;
-    font-size: clamp(0.7rem, 2.2vw, 0.85rem);
+    font-size: clamp(0.68rem, 2.1vw, 0.84rem);
     color: #b0b0ff;
   }
 
@@ -196,9 +276,9 @@
 
   .bottom-id {
     position: fixed;
-    bottom: 12px;
+    bottom: 10px;
     left: 14px;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: #cccccc;
   }
 
@@ -210,9 +290,49 @@
     color: #ff5555;
     font-weight: bold;
   }
+
+  /* КРАСНОЕ ОКНО ПРЕДУПРЕЖДЕНИЯ ПОВЕРХ СИНЕГО ЭКРАНА (КАК НА СКРИНШОТЕ) */
+  #cheat-popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(340px, 84vw);
+    min-height: 150px;
+    background-color: #d60000;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 4px #800000, 12px 12px 0px rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    z-index: 30;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px 16px;
+    animation: popupShake 0.08s 6;
+  }
+
+  .popup-title {
+    font-size: clamp(0.9rem, 3.2vw, 1.12rem);
+    font-weight: bold;
+    line-height: 1.35;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  @keyframes popupShake {
+    0% { transform: translate(-50%, -50%); }
+    25% { transform: translate(calc(-50% - 6px), calc(-50% + 4px)); }
+    50% { transform: translate(calc(-50% + 6px), calc(-50% - 4px)); }
+    75% { transform: translate(calc(-50% - 4px), calc(-50% - 4px)); }
+    100% { transform: translate(-50%, -50%); }
+  }
 </style>
 </head>
-<body onclick="initSound()">
+<body onclick="unlockAudio()" ontouchstart="unlockAudio()">
+
+<div class="crt-lines"></div>
+<div class="vignette"></div>
 
 <!-- СЦЕНА 1: СУТУЛЫЙ СИЛУЭТ ХАКЕРА В КАПЮШОНЕ -->
 <div id="scene-1">
@@ -237,16 +357,16 @@
 </pre>
 </div>
 
-<!-- СЦЕНА 2: ЧЕРНЫЙ ЭКРАН С ОШИБКАМИ И ГЛАЗОМ -->
+<!-- СЦЕНА 2: ЧЕРНЫЙ ЭКРАН С ПОБУКВЕННЫМ ЛОГОМ И ГЛАЗОМ -->
 <div id="scene-2">
   <div class="boot-log" id="boot-log"></div>
   <div class="center-eye" id="center-eye">
     <svg class="eye-svg" viewBox="0 0 100 56" fill="none">
       <path d="M4 28C18 10 34 4 50 4C66 4 82 10 96 28C82 46 66 52 50 52C34 52 18 46 4 28Z" 
-            stroke="#dcdcdc" stroke-width="2.5"/>
+            stroke="#ffffff" stroke-width="2.5"/>
       <g class="pupil">
-        <circle cx="50" cy="28" r="14" stroke="#dcdcdc" stroke-width="2"/>
-        <circle cx="50" cy="28" r="6" fill="#dcdcdc"/>
+        <circle cx="50" cy="28" r="14" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="50" cy="28" r="6" fill="#ff2222"/>
         <circle cx="46" cy="24" r="2.2" fill="#000000"/>
       </g>
     </svg>
@@ -254,110 +374,300 @@
   </div>
 </div>
 
-<!-- СЦЕНА 3: СИНИЙ ЭКРАН -->
+<!-- СЦЕНА 3: ЗЛОБНЫЙ СИНИЙ ЭКРАН ШИФРОВАЛЬЩИКА -->
 <div id="scene-3">
   <div class="dos-box">
-    <div class="dos-title">Ваши файлы зашифрованы!</div>
+    <div class="dos-title">ВНИМАНИЕ! ВАШЕ УСТРОЙСТВО ЗАХВАЧЕНО!</div>
     <div class="dos-text">
-      Упс! Вы подверглись масштабной хакерской атаке и теперь Ваш компьютер заблокирован, а все имеющиеся диски и файлы на них зашифрованы хакерской группировкой. Любые действия, связанные с попыткой обмануть систему нанесут непоправимый вред Вашему компьютеру и приведут к потере всех важных файлов без возможности восстановления. При попытке снять блокировку главный загрузчик материнки будет снесён и будет подана рекурсивная нагрузка на ваш процессор, что приведет к его неисправности. У вас есть 48 часов с момента запуска чтобы ввести код
+      Вы совершили фатальную ошибку, открыв этот файл. Все разделы памяти, личные переписки, фотографии, пароли и системные файлы зашифрованы необратимым алгоритмом UXCryptor-X. Фронтальная камера и микрофон переведены в режим скрытой трансляции, ваше точное местоположение уже зафиксировано на удаленном сервере. Любая попытка перезагрузить устройство, закрыть вкладку или сбросить систему приведет к мгновенному уничтожению загрузчика и полному выжиганию контроллера памяти без шанса на восстановление.
     </div>
+    <div class="timer-box" id="countdown">ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: 47:59:59</div>
     <div class="dos-tg">
-      Что бы получить код, напиши <span>@your_telegram</span> (Telegram)
+      Чтобы получить ключ дешифровки, немедленно напиши <span>@nikitosichekk</span> (Telegram)
     </div>
     <div class="input-title">Введите код разблокировки:</div>
     <input type="text" id="code-input" class="code-field" autocomplete="off">
     <div id="status-msg"></div>
   </div>
 
+  <!-- КРАСНОЕ ОКНО ПОВЕРХ СИНЕГО ЭКРАНА -->
+  <div id="cheat-popup">
+    <div class="popup-title">Замечена и остановлена попытка<br>обмануть систему!</div>
+  </div>
+
   <div class="dos-bottom">
-    <span>Current PC: DESKTOP-V6C9IJC</span>
+    <span>HOST: DESKTOP-V6C9IJC [COMPROMISED]</span>
     <button class="enter-trigger" onclick="verifyCode()">Enter [Ввод]</button>
   </div>
 
-  <div class="bottom-id">ID: 1D-4212825BE14175</div>
+  <div class="bottom-id">ID: 1D-4212825BE14175-ROOT</div>
 </div>
 
 <script>
   const UNLOCK_KEY = "1234";
   let audioCtx = null;
+  let audioStarted = false;
+  let popupTimer = null;
 
-  function initSound() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+  function unlockAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    if (!audioStarted) {
+      audioStarted = true;
+      startHorrorDrone();
+    }
   }
 
-  function playTone(freq, dur) {
+  // Постоянный мрачный гул на фоне
+  function startHorrorDrone() {
     try {
-      initSound();
-      const osc = audioCtx.createOscillator();
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      osc.connect(gain);
+
+      osc1.type = 'sawtooth';
+      osc2.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(42, now);
+      osc2.frequency.setValueAtTime(59.4, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(140, now);
+      gain.gain.setValueAtTime(0.16, now);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
+
+      osc1.start();
+      osc2.start();
     } catch (e) {}
   }
 
-  const lines = [
-    "Booting Windows . . .",
-    "Boot error: 0x03527737",
-    "Boot error: 0x0266712",
-    "Boot error: 0x02897593",
-    "Boot error: 0x01447812",
-    "Boot error: 0x0150924",
-    "Boot error: 0x03873700",
-    "Boot error: 0x0700882",
-    "Boot error: 0x03801618",
-    "Memory section at address 0x0424* is locked!",
-    "Service UXCryptor started."
+  // Тот самый ЗЛОБНЫЙ ТЯЖЕЛЫЙ ГУДОК (как гудок поезда/корабля + низкий рев)
+  function playEvilHorn() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const duration = 1.4;
+
+      // Три расстроенные пилы в низком регистре дают жесткий "злобный гудок"
+      const freqs = [55, 58.2, 110];
+      freqs.forEach((f) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now);
+        // Легкое проседание тона в конце гудка
+        osc.frequency.linearRampToValueAtTime(f * 0.92, now + duration);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + duration);
+
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.05);
+        gain.gain.setValueAtTime(0.24, now + duration - 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+    } catch (e) {}
+  }
+
+  // Показ красного окна "Замечена и остановлена попытка обмануть систему!"
+  function triggerCheatPopup() {
+    const popup = document.getElementById('cheat-popup');
+    popup.style.display = 'flex';
+    // Перезапуск анимации тряски
+    popup.style.animation = 'none';
+    popup.offsetHeight;
+    popup.style.animation = 'popupShake 0.08s 6';
+
+    playEvilHorn();
+    if (navigator.vibrate) {
+      navigator.vibrate([400, 100, 500]);
+    }
+
+    clearTimeout(popupTimer);
+    popupTimer = setTimeout(() => {
+      popup.style.display = 'none';
+    }, 2600);
+  }
+
+  function playTick() {
+    try {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(180 + Math.random() * 90, now);
+      gain.gain.setValueAtTime(0.025, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.02);
+    } catch (e) {}
+  }
+
+  function playHorrorStinger() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      const bass = audioCtx.createOscillator();
+      const bassGain = audioCtx.createGain();
+      bass.type = 'sawtooth';
+      bass.frequency.setValueAtTime(85, now);
+      bass.frequency.exponentialRampToValueAtTime(24, now + 1.6);
+      bassGain.gain.setValueAtTime(0.36, now);
+      bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+      bass.connect(bassGain);
+      bassGain.connect(audioCtx.destination);
+      bass.start(now);
+      bass.stop(now + 1.6);
+
+      const screech = audioCtx.createOscillator();
+      const screechGain = audioCtx.createGain();
+      screech.type = 'sawtooth';
+      screech.frequency.setValueAtTime(1150, now);
+      screech.frequency.exponentialRampToValueAtTime(110, now + 0.8);
+      screechGain.gain.setValueAtTime(0.14, now);
+      screechGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      screech.connect(screechGain);
+      screechGain.connect(audioCtx.destination);
+      screech.start(now);
+      screech.stop(now + 0.8);
+    } catch (e) {}
+  }
+
+  const logScript = [
+    { text: "Booting Windows kernel . . .", danger: false },
+    { text: "Boot error: 0x03527737 [CRITICAL]", danger: false },
+    { text: "Boot error: 0x0266712 [MBR CORRUPTED]", danger: false },
+    { text: "Boot error: 0x02897593", danger: false },
+    { text: "Boot error: 0x01447812", danger: false },
+    { text: "Bypassing system firewall . . . OK", danger: false },
+    { text: "Memory section at address 0x0424* is locked!", danger: true },
+    { text: "Injecting payload: UXCryptor_v4.exe", danger: true },
+    { text: "Front camera stream: ACTIVE [REC]", danger: true },
+    { text: "Microphone intercept: ENABLED", danger: true },
+    { text: "Extracting contacts, messages & tokens . . . 100%", danger: true },
+    { text: "Service UXCryptor started. Escape disabled.", danger: true },
+    { text: "* SYSTEM BLOCKED! NO EXIT AVAILABLE.", danger: true, isBlocked: true }
   ];
 
   // 1 -> 2 переход
   setTimeout(() => {
-    document.getElementById('scene-1').style.display = 'none';
-    document.getElementById('scene-2').style.display = 'flex';
-    runBootLog();
-  }, 2000);
+    document.getElementById('hacker-ascii').classList.add('glitch-jitter');
+    setTimeout(() => {
+      document.getElementById('scene-1').style.display = 'none';
+      document.getElementById('scene-2').style.display = 'flex';
+      typeBootLog();
+    }, 600);
+  }, 1500);
 
-  function runBootLog() {
+  // Побуквенный быстрый вывод
+  function typeBootLog() {
     const container = document.getElementById('boot-log');
-    let idx = 0;
+    let lineIdx = 0;
 
-    function addLine() {
-      if (idx < lines.length) {
-        const p = document.createElement('p');
-        p.textContent = lines[idx];
-        container.appendChild(p);
-        idx++;
-        setTimeout(addLine, 100);
-      } else {
+    function typeLine() {
+      if (lineIdx >= logScript.length) {
         setTimeout(() => {
-          const blocked = document.createElement('p');
-          blocked.className = 'blocked';
-          blocked.textContent = "* Windows blocked!";
-          container.appendChild(blocked);
+          document.getElementById('center-eye').classList.add('visible');
+          playHorrorStinger();
+          if (navigator.vibrate) navigator.vibrate([250, 80, 450]);
 
+          // Переход на синий экран
           setTimeout(() => {
-            document.getElementById('center-eye').classList.add('visible');
-            playTone(95, 0.35);
-            if (navigator.vibrate) navigator.vibrate([120, 60, 200]);
+            document.getElementById('scene-2').style.display = 'none';
+            document.getElementById('scene-3').style.display = 'flex';
+            startCountdown();
+            activateAntiEscape();
+            document.getElementById('code-input').focus();
 
-            // 2 -> 3 переход
+            // Автоматический выброс красного окна через 2.2 сек на синем экране
             setTimeout(() => {
-              document.getElementById('scene-2').style.display = 'none';
-              document.getElementById('scene-3').style.display = 'flex';
-              document.getElementById('code-input').focus();
-            }, 2500);
-          }, 300);
-        }, 200);
+              triggerCheatPopup();
+            }, 2200);
+          }, 2600);
+        }, 250);
+        return;
       }
+
+      const item = logScript[lineIdx];
+      const p = document.createElement('p');
+      if (item.danger) p.classList.add('danger-line');
+      if (item.isBlocked) p.classList.add('blocked');
+      container.appendChild(p);
+
+      let charIdx = 0;
+      const fullText = item.text;
+
+      function typeChar() {
+        if (charIdx < fullText.length) {
+          p.textContent += fullText[charIdx];
+          if (charIdx % 3 === 0) playTick();
+          charIdx++;
+          setTimeout(typeChar, 11);
+        } else {
+          lineIdx++;
+          setTimeout(typeLine, 45);
+        }
+      }
+      typeChar();
     }
-    addLine();
+
+    typeLine();
   }
 
+  // Ловушка на попытку выйти, нажать "Назад" или свернуть вкладку
+  function activateAntiEscape() {
+    history.pushState(null, null, location.href);
+    window.addEventListener('popstate', () => {
+      history.pushState(null, null, location.href);
+      triggerCheatPopup();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && document.getElementById('scene-3').style.display === 'flex') {
+        triggerCheatPopup();
+      }
+    });
+  }
+
+  function startCountdown() {
+    let totalSeconds = 48 * 3600 - 1;
+    const timerEl = document.getElementById('countdown');
+    setInterval(() => {
+      if (totalSeconds > 0) totalSeconds--;
+      const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSeconds % 60).padStart(2, '0');
+      timerEl.textContent = `ДО УДАЛЕНИЯ ВСЕХ ДАННЫХ: ${h}:${m}:${s}`;
+    }, 1000);
+  }
+
+  // Проверка кода
   const input = document.getElementById('code-input');
   const msg = document.getElementById('status-msg');
 
@@ -373,17 +683,8 @@
         document.body.innerHTML = `
           <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;background:#000;color:#0f0;font-family:monospace;text-align:center;padding:20px;">
             <h1 style="font-size:1.8rem;margin-bottom:10px;">Система разблокирована</h1>
-            <p style="color:#fff;">Не пугайся, это просто пранк!</p>
+            <p style="color:#fff;">Не пугайся, с твоим телефоном всё в порядке — это пранк!</p>
           </div>
         `;
       }, 1000);
     } else {
-      msg.style.color = "#ff5555";
-      msg.textContent = "НЕВЕРНЫЙ КОД РАЗБЛОКИРОВКИ";
-      playTone(80, 0.2);
-    }
-  }
-</script>
-
-</body>
-</html>
