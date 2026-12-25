@@ -112,7 +112,10 @@ function startAll(){
   let A=window.AudioContext||window.webkitAudioContext;
   if(A){
     ac=new A();let b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b;
-    let s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;f.type='lowpass';f.frequency.value=75;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();
+    // Реалистичный электрический гул 50Гц + тихий треск помех
+    let hum=ac.createOscillator(),hg=ac.createGain(),ns=ac.createBufferSource(),nf=ac.createBiquadFilter(),ng=ac.createGain();
+    hum.type='sine';hum.frequency.value=50;hg.gain.value=.25;hum.connect(hg);hg.connect(ac.destination);hum.start();
+    ns.buffer=nb;ns.loop=true;nf.type='bandpass';nf.frequency.value=1200;nf.Q.value=4;ng.gain.value=.03;ns.connect(nf);nf.connect(ng);ng.connect(ac.destination);ns.start();
   }
   for(let i=0;i<30;i++)history.pushState({l:1},"",location.href);
   setTimeout(()=>{
@@ -120,24 +123,33 @@ function startAll(){
     setTimeout(()=>{document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='flex';runLog()},300)
   },1400);
 }
-function horn(dur=1.4){
+// Инопланетный писк "пиииииип" с вибрацией частоты + глухой удар
+function alienBeep(dur=1.4){
   if(!ac)return;if(ac.state==='suspended')ac.resume();let n=ac.currentTime;
-  if(nb){let s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=115;f.Q.value=3.5;g.gain.setValueAtTime(.55,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(n);s.stop(n+dur)}
-  [46,48.5].forEach(fq=>{let o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(fq,n);o.frequency.linearRampToValueAtTime(fq*.88,n+dur);f.type='lowpass';f.frequency.value=190;g.gain.setValueAtTime(.3,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+dur)})
+  let car=ac.createOscillator(),mod=ac.createOscillator(),mg=ac.createGain(),cg=ac.createGain();
+  car.type='sine';car.frequency.setValueAtTime(1850,n);car.frequency.exponentialRampToValueAtTime(1320,n+dur);
+  mod.type='sine';mod.frequency.setValueAtTime(28,n);mod.frequency.linearRampToValueAtTime(9,n+dur);
+  mg.gain.setValueAtTime(140,n);mg.gain.exponentialRampToValueAtTime(15,n+dur);
+  cg.gain.setValueAtTime(.01,n);cg.gain.linearRampToValueAtTime(.22,n+.04);cg.gain.setValueAtTime(.2,n+dur-.3);cg.gain.exponentialRampToValueAtTime(.001,n+dur);
+  mod.connect(mg);mg.connect(car.frequency);car.connect(cg);cg.connect(ac.destination);
+  car.start(n);mod.start(n);car.stop(n+dur);mod.stop(n+dur);
+  // Глухой удар снизу
+  let sub=ac.createOscillator(),sg=ac.createGain();sub.type='sine';sub.frequency.setValueAtTime(95,n);sub.frequency.exponentialRampToValueAtTime(32,n+.6);
+  sg.gain.setValueAtTime(.45,n);sg.gain.exponentialRampToValueAtTime(.001,n+.6);sub.connect(sg);sg.connect(ac.destination);sub.start(n);sub.stop(n+.6);
 }
 function popAlert(){
-  if(ok)return;let p=document.getElementById('pop');p.style.display='flex';horn(1.5);navigator.vibrate?.([500,100,600]);
+  if(ok)return;let p=document.getElementById('pop');p.style.display='flex';alienBeep(1.5);navigator.vibrate?.([500,100,600]);
   clearTimeout(pt);pt=setTimeout(()=>p.style.display='none',2400)
 }
 const L=["Booting Windows kernel . . .","Boot error: 0x03527737 [CRITICAL]","Boot error: 0x0266712 [MBR CORRUPTED]","Bypassing system firewall . . . OK","!Memory section 0x0424* is locked!","!Injecting payload: UXCryptor_v4.exe","!Front camera stream: ACTIVE [REC]","!Microphone intercept: ENABLED","!Extracting messages & passwords . . . 100%","!Service UXCryptor started. Escape disabled.","!* SYSTEM BLOCKED! NO EXIT AVAILABLE."];
-window.addEventListener('popstate',()=>{if(started&&!ok){for(let i=0;i<5;i++)history.pushState({l:1},"",location.href);document.getElementById('s3').style.display==='flex'?popAlert():horn(1.1)}});
+window.addEventListener('popstate',()=>{if(started&&!ok){for(let i=0;i<5;i++)history.pushState({l:1},"",location.href);document.getElementById('s3').style.display==='flex'?popAlert():alienBeep(1.1)}});
 document.addEventListener('fullscreenchange',()=>{if(started&&!ok&&!document.fullscreenElement&&document.getElementById('s3').style.display==='flex')popAlert()});
 window.addEventListener('beforeunload',e=>{if(started&&!ok){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(started&&!ok&&!document.hidden&&document.getElementById('s3').style.display==='flex')popAlert()});
 function runLog(){
   let c=document.getElementById('log'),li=0;
   function nxt(){
-    if(li>=L.length){setTimeout(()=>{document.getElementById('eye').classList.add('on');horn(1.6);navigator.vibrate?.([300,80,500]);setTimeout(()=>{document.getElementById('s2').style.display='none';document.getElementById('s3').style.display='flex';startTmr();setTimeout(popAlert,2000)},2100)},100);return}
+    if(li>=L.length){setTimeout(()=>{document.getElementById('eye').classList.add('on');alienBeep(1.6);navigator.vibrate?.([300,80,500]);setTimeout(()=>{document.getElementById('s2').style.display='none';document.getElementById('s3').style.display='flex';startTmr();setTimeout(popAlert,2000)},2100)},100);return}
     let t=L[li],p=document.createElement('p');if(t[0]==='!'){p.className='d';t=t.slice(1)}c.appendChild(p);let ci=0;
     function ch(){if(ci<t.length){p.textContent+=t.slice(ci,ci+3);ci+=3;setTimeout(ch,4)}else{li++;setTimeout(nxt,15)}}ch()
   }nxt()
